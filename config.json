@@ -1,0 +1,12 @@
+{
+  "model": "yolo11n.pt",
+  "interval_s": 2.0,
+  "away_s": 600,
+  "port": 8000,
+  "camera": {
+    "floor": 1,
+    "source": "videos/table.mp4",
+    "spots": "spots_floor1.json",
+    "start_time": "2026-11-28 10:00:00"
+  }
+}

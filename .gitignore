@@ -1,0 +1,11 @@
+.venv/
+videos/
+*.pt
+*.log
+*.csv
+spots_*.json
+__pycache__/
+.pytest_cache/
+/docs
+
+.DS_Store

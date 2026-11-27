@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Seats</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  section { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .seats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .seat { width: 56px; padding: 8px 0; text-align: center; border-radius: 6px; font-size: .8rem; }
+  .green { background: #1b7f3b; color: #fff; }
+  .yellow { background: #f5c518; color: #111; }
+  .red { background: #b3261e; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Library seats</h1>
+<p>A free seat is not reserved. It can be taken while you walk.</p>
+<main id="floors" aria-live="polite">Loading…</main>
+<script>
+const LABEL = { green: "Free", yellow: "Away", red: "Taken" };
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function card(floor) {
+  const box = el("section");
+  box.append(el("h2", "Floor " + floor.floor));
+  if (floor.status !== "ok") {
+    box.append(el("div", "No data"));
+    return box;
+  }
+  box.append(el("div", floor.free + " free, " + floor.away + " away"));
+  const seats = el("div", "", "seats");
+  for (const s of floor.seats) seats.append(el("div", LABEL[s.colour], "seat " + s.colour));
+  box.append(seats);
+  return box;
+}
+
+async function refresh() {
+  const main = document.getElementById("floors");
+  try {
+    const res = await fetch("/status", { signal: AbortSignal.timeout(4000) });
+    if (!res.ok) throw new Error(res.status);
+    main.replaceChildren(...(await res.json()).floors.map(card));
+  } catch {
+    // never leave old counts on screen
+    main.textContent = "No data: cannot reach the library system.";
+  }
+  setTimeout(refresh, 5000);
+}
+refresh();
+</script>
+</body>
+</html>
